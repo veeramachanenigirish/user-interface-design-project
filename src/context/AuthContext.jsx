@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID || '');
 
   const refreshUser = useCallback(async () => {
     try {
@@ -21,6 +22,12 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
+    api
+      .health()
+      .then((h) => {
+        if (h.googleClientId) setGoogleClientId(h.googleClientId);
+      })
+      .catch(() => {});
   }, [refreshUser]);
 
   const login = async (credentials) => {
@@ -32,6 +39,13 @@ export function AuthProvider({ children }) {
 
   const register = async (payload) => {
     const data = await api.register(payload);
+    setUser(data.user);
+    setAuthModalOpen(false);
+    return data.user;
+  };
+
+  const googleLogin = async (credential) => {
+    const data = await api.googleLogin(credential);
     setUser(data.user);
     setAuthModalOpen(false);
     return data.user;
@@ -67,8 +81,10 @@ export function AuthProvider({ children }) {
         loading,
         authModalOpen,
         setAuthModalOpen,
+        googleClientId,
         login,
         register,
+        googleLogin,
         logout,
         refreshUser,
         toggleBucketList,

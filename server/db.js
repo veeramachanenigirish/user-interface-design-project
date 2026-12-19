@@ -15,7 +15,10 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true },
+    passwordHash: { type: String, required: false, default: '' },
+    googleId: { type: String, required: false, index: true },
+    avatarUrl: { type: String, default: '' },
+    authProvider: { type: String, default: 'local' },
     emailVerified: { type: Boolean, default: true },
     bucketList: { type: [String], default: [] },
     visitedDestinations: { type: [String], default: [] },
@@ -131,6 +134,7 @@ export async function createUser({ name, email, passwordHash }) {
       name: name.trim(),
       email: cleanEmail,
       passwordHash,
+      authProvider: 'local',
       emailVerified: true,
       bucketList: [],
       visitedDestinations: [],
@@ -144,6 +148,71 @@ export async function createUser({ name, email, passwordHash }) {
     name: name.trim(),
     email: cleanEmail,
     passwordHash,
+    googleId: '',
+    avatarUrl: '',
+    authProvider: 'local',
+    emailVerified: true,
+    bucketList: [],
+    visitedDestinations: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  db.users.push(user);
+  writeLocal(db);
+  return user;
+}
+
+export async function findOrLinkGoogleUser({ googleId, email, name, picture = '' }) {
+  const cleanEmail = email.toLowerCase().trim();
+  if (mode === 'mongodb') {
+    let existing = await UserModel.findOne({ email: cleanEmail });
+    if (existing) {
+      existing.googleId = existing.googleId || googleId;
+      existing.avatarUrl = picture || existing.avatarUrl;
+      existing.emailVerified = true;
+      existing.authProvider = existing.passwordHash ? 'both' : 'google';
+      await existing.save();
+      return normalizeDoc(existing);
+    }
+    const doc = await UserModel.create({
+      name: name.trim(),
+      email: cleanEmail,
+      passwordHash: '',
+      googleId,
+      avatarUrl: picture,
+      authProvider: 'google',
+      emailVerified: true,
+      bucketList: [],
+      visitedDestinations: [],
+    });
+    return normalizeDoc(doc);
+  }
+
+  const db = readLocal();
+  const idx = db.users.findIndex((u) => u.email === cleanEmail);
+  const now = new Date().toISOString();
+  if (idx >= 0) {
+    const existing = db.users[idx];
+    db.users[idx] = {
+      ...existing,
+      googleId: existing.googleId || googleId,
+      avatarUrl: picture || existing.avatarUrl || '',
+      emailVerified: true,
+      authProvider: existing.passwordHash ? 'both' : 'google',
+      updatedAt: now,
+    };
+    writeLocal(db);
+    return db.users[idx];
+  }
+
+  const user = {
+    id: crypto.randomUUID(),
+    name: name.trim(),
+    email: cleanEmail,
+    passwordHash: '',
+    googleId,
+    avatarUrl: picture,
+    authProvider: 'google',
     emailVerified: true,
     bucketList: [],
     visitedDestinations: [],

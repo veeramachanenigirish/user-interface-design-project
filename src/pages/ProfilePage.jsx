@@ -57,9 +57,17 @@ export function ProfilePage() {
     <div className="container" style={{ paddingTop: 36, display: 'grid', gap: 26 }}>
       <div className="card card-pad" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ width: 58, height: 58, borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: '1.35rem', fontWeight: 700 }}>
-            {user.name.slice(0, 1).toUpperCase()}
-          </div>
+          {user.avatarUrl ? (
+            <img
+              src={user.avatarUrl}
+              alt={user.name}
+              style={{ width: 58, height: 58, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary)' }}
+            />
+          ) : (
+            <div style={{ width: 58, height: 58, borderRadius: '50%', background: 'var(--primary)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: '1.35rem', fontWeight: 700 }}>
+              {user.name.slice(0, 1).toUpperCase()}
+            </div>
+          )}
           <div>
             <h1 className="font-display" style={{ margin: 0, fontSize: '2.1rem' }}>{user.name}</h1>
             <div style={{ color: 'var(--ink-muted)', fontSize: '0.92rem' }}>{user.email}</div>

@@ -197,7 +197,7 @@ export const DESTINATIONS = [
     "bestTimeToVisit": "October to March",
     "currency": "INR (₹)",
     "language": "Telugu, Hindi, Urdu, English",
-    "heroImage": "https://images.unsplash.com/photo-1626014303757-6366ef55c4ab?auto=format&fit=crop&w=1800&q=80",
+    "heroImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/1920px-Hyderabadi_Chicken_Biryani.jpg",
     "attractions": [
       {
         "id": "hyd-charminar",
@@ -623,7 +623,7 @@ export const DESTINATIONS = [
     "bestTimeToVisit": "November to February",
     "currency": "INR (₹)",
     "language": "Telugu, English",
-    "heroImage": "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=1800&q=80",
+    "heroImage": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Andhra_Chillies.jpg",
     "attractions": [
       {
         "id": "gun-amaravati",

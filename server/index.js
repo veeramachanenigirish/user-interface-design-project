@@ -12,6 +12,7 @@ import {
   createTrip,
   createUser,
   deleteTrip,
+  findOrLinkGoogleUser,
   findUserByEmail,
   getStorageMode,
   getTripById,
@@ -51,6 +52,8 @@ function sanitizeUser(user) {
     id: user.id,
     name: user.name,
     email: user.email,
+    avatarUrl: user.avatarUrl || '',
+    authProvider: user.authProvider || 'local',
     emailVerified: Boolean(user.emailVerified),
     bucketList: user.bucketList || [],
     visitedDestinations: user.visitedDestinations || [],
@@ -88,6 +91,7 @@ app.get('/api/health', (_req, res) => {
     emailConfigured: isEmailConfigured(),
     requiredEmailEnvVars: getRequiredEmailEnvVars(),
     googlePlacesConfigured: isGooglePlacesConfigured(),
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   });
 });
 
@@ -147,6 +151,9 @@ app.post('/api/auth/login', async (req, res) => {
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
+    if (!user.passwordHash) {
+      return res.status(401).json({ error: 'This account uses Sign in with Google. Please continue with Google.' });
+    }
     const match = await bcrypt.compare(password, user.passwordHash);
     if (!match) {
       return res.status(401).json({ error: 'Invalid email or password.' });
@@ -155,6 +162,51 @@ app.post('/api/auth/login', async (req, res) => {
     return res.json({ user: sanitizeUser(user) });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Sign in failed.' });
+  }
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    if (!clientId) {
+      return res.status(503).json({
+        error: 'Google Sign-In is not configured on the server. Set GOOGLE_CLIENT_ID in .env.',
+      });
+    }
+
+    const { credential } = req.body || {};
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ error: 'Missing Google ID token credential.' });
+    }
+
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!verifyRes.ok) {
+      return res.status(401).json({ error: 'Invalid Google credential.' });
+    }
+
+    const payload = await verifyRes.json();
+    const validIssuer =
+      payload.iss === 'accounts.google.com' || payload.iss === 'https://accounts.google.com';
+    const emailVerified = payload.email_verified === 'true' || payload.email_verified === true;
+    const notExpired = Number(payload.exp) * 1000 > Date.now();
+
+    if (payload.aud !== clientId || !validIssuer || !emailVerified || !notExpired || !payload.email) {
+      return res.status(401).json({ error: 'Google token verification failed.' });
+    }
+
+    const user = await findOrLinkGoogleUser({
+      googleId: payload.sub,
+      email: payload.email,
+      name: payload.name || payload.email.split('@')[0],
+      picture: payload.picture || '',
+    });
+
+    setAuthCookie(res, user.id);
+    return res.json({ user: sanitizeUser(user) });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Google sign-in failed.' });
   }
 });
 

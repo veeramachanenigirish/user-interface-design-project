@@ -35,7 +35,15 @@ export function Navbar() {
           {user ? (
             <>
               <Link to="/profile" className="btn btn-outline btn-sm">
-                <User size={15} />
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    style={{ width: 18, height: 18, borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <User size={15} />
+                )}
                 <span>{user.name.split(' ')[0]}</span>
               </Link>
               <button type="button" onClick={logout} className="btn btn-ghost btn-sm" title="Sign out">
