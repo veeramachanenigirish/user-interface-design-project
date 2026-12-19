@@ -1,0 +1,55 @@
+import React from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Compass, LogOut, Map, User } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+
+export function Navbar() {
+  const { user, logout, setAuthModalOpen } = useAuth();
+
+  return (
+    <header className="navbar">
+      <div className="container navbar-inner">
+        <Link to="/" className="brand">
+          <span className="brand-mark">
+            <Compass size={19} />
+          </span>
+          <span>DreamMap</span>
+        </Link>
+
+        <nav className="nav-links" aria-label="Primary Navigation">
+          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Home
+          </NavLink>
+          <NavLink to="/explore" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Explore Destinations
+          </NavLink>
+          <NavLink to="/bucket-list" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Bucket List
+          </NavLink>
+          <NavLink to="/trip-planner" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Trip Planner
+          </NavLink>
+        </nav>
+
+        <div className="nav-actions">
+          {user ? (
+            <>
+              <Link to="/profile" className="btn btn-outline btn-sm">
+                <User size={15} />
+                <span>{user.name.split(' ')[0]}</span>
+              </Link>
+              <button type="button" onClick={logout} className="btn btn-ghost btn-sm" title="Sign out">
+                <LogOut size={15} />
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setAuthModalOpen(true)} className="btn btn-primary btn-sm">
+              <Map size={15} />
+              <span>Sign In</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
