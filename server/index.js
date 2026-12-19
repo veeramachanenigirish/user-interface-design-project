@@ -36,6 +36,15 @@ const PORT = Number(process.env.PORT || 5000);
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
+let dbInitPromise = null;
+app.use(async (_req, _res, next) => {
+  if (!dbInitPromise) {
+    dbInitPromise = initDatabase();
+  }
+  await dbInitPromise;
+  next();
+});
+
 function sanitizeUser(user) {
   if (!user) return null;
   return {
@@ -501,8 +510,12 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-initDatabase().then(() => {
-  app.listen(PORT, () => {
-    console.log(`[DreamMap API] Listening on http://localhost:${PORT}`);
+if (!process.env.VERCEL) {
+  initDatabase().then(() => {
+    app.listen(PORT, () => {
+      console.log(`[DreamMap API] Listening on http://localhost:${PORT}`);
+    });
   });
-});
+}
+
+export default app;
