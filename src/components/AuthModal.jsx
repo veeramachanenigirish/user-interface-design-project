@@ -9,6 +9,7 @@ export function AuthModal() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [infoNotice, setInfoNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const googleBtnRef = useRef(null);
 
@@ -109,9 +110,12 @@ export function AuthModal() {
               type="button"
               className="btn btn-outline"
               style={{ width: '100%', justifyContent: 'center', gap: 10 }}
-              onClick={() =>
-                setError('Google Sign-In requires GOOGLE_CLIENT_ID in .env (see .env.example).')
-              }
+              onClick={() => {
+                setError('');
+                setInfoNotice(
+                  'To enable Google Sign-In on this deployment, add your Google OAuth 2.0 Web Client ID as GOOGLE_CLIENT_ID in .env (local) or Vercel Environment Variables (production), then restart/redeploy.'
+                );
+              }}
             >
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -172,6 +176,20 @@ export function AuthModal() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
+
+          {infoNotice && (
+            <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--warning-soft)', color: 'var(--warning)', fontSize: '0.84rem', lineHeight: 1.45 }}>
+              {infoNotice}{' '}
+              <a
+                href="https://console.cloud.google.com/apis/credentials"
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontWeight: 600, textDecoration: 'underline' }}
+              >
+                Open Google Cloud Console
+              </a>
+            </div>
+          )}
 
           {error && (
             <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--danger-soft)', color: 'var(--danger)', fontSize: '0.86rem' }}>

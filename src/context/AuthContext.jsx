@@ -22,13 +22,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
+  }, [refreshUser]);
+
+  useEffect(() => {
     api
       .health()
       .then((h) => {
         if (h.googleClientId) setGoogleClientId(h.googleClientId);
       })
       .catch(() => {});
-  }, [refreshUser]);
+  }, [authModalOpen]);
 
   const login = async (credentials) => {
     const data = await api.login(credentials);
