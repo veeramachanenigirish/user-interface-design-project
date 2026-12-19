@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Compass, LogOut, Map, User } from 'lucide-react';
+import { LogOut, Map, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function Navbar() {
@@ -10,10 +10,11 @@ export function Navbar() {
     <header className="navbar">
       <div className="container navbar-inner">
         <Link to="/" className="brand">
-          <span className="brand-mark">
-            <Compass size={19} />
-          </span>
-          <span>DreamMap</span>
+          <img
+            src="/dreammap-logo.jpg"
+            alt="DreamMap"
+            style={{ height: 40, width: 'auto', borderRadius: 8, objectFit: 'contain' }}
+          />
         </Link>
 
         <nav className="nav-links" aria-label="Primary Navigation">
