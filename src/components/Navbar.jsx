@@ -22,7 +22,19 @@ export function Navbar() {
             Home
           </NavLink>
           <NavLink to="/explore" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Explore Destinations
+            Explore
+          </NavLink>
+          <NavLink to="/spiritual-india" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Spiritual India
+          </NavLink>
+          <NavLink to="/mumbai" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Mumbai
+          </NavLink>
+          <NavLink to="/char-dham" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Char Dham
+          </NavLink>
+          <NavLink to="/international" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            International
           </NavLink>
           <NavLink to="/bucket-list" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Bucket List

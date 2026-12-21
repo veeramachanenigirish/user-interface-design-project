@@ -26,7 +26,14 @@ export const api = {
     request('/api/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
 
-  destinations: () => request('/api/destinations'),
+  destinations: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) qs.set(k, v);
+    });
+    const query = qs.toString();
+    return request(`/api/destinations${query ? `?${query}` : ''}`);
+  },
   destination: (id) => request(`/api/destinations/${id}`),
   searchPlaces: (q, category = '') =>
     request(`/api/places/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`),

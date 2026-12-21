@@ -12,11 +12,13 @@ import {
   createTrip,
   createUser,
   deleteTrip,
+  findDestinationById,
   findOrLinkGoogleUser,
   findUserByEmail,
   getStorageMode,
   getTripById,
   initDatabase,
+  listDestinations,
   listTripsByUser,
   updateTrip,
   updateUserLists,
@@ -219,13 +221,24 @@ app.get('/api/auth/me', optionalAuth, (req, res) => {
   res.json({ user: sanitizeUser(req.user) });
 });
 
-// Destinations (Member 2)
-app.get('/api/destinations', (_req, res) => {
-  res.json({ destinations: DESTINATIONS });
+// Destinations (Member 2 + Expanded Collections from DB)
+app.get('/api/destinations', async (req, res) => {
+  try {
+    const destinations = await listDestinations({
+      section: String(req.query.section || ''),
+      state: String(req.query.state || ''),
+      category: String(req.query.category || ''),
+      q: String(req.query.q || ''),
+      sort: String(req.query.sort || ''),
+    });
+    res.json({ destinations });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to load destinations.' });
+  }
 });
 
-app.get('/api/destinations/:id', (req, res) => {
-  const dest = getDestinationById(req.params.id);
+app.get('/api/destinations/:id', async (req, res) => {
+  const dest = (await findDestinationById(req.params.id)) || getDestinationById(req.params.id);
   if (!dest) return res.status(404).json({ error: 'Destination not found.' });
   return res.json({ destination: dest });
 });

@@ -1,3 +1,5 @@
+import { EXPANDED_DESTINATIONS } from './expandedDestinations.js';
+
 // Single source of truth for DreamMap destinations, attractions, local food,
 // experiences, and curated accommodation references (no fake availability or bookings).
 
@@ -124,7 +126,7 @@ export const STARTING_CITIES = [
   }
 ];
 
-export const DESTINATIONS = [
+export const CORE_DESTINATIONS = [
   {
     "galleryImages": [
       "https://images.unsplash.com/photo-1626014303757-6366ef55c4ab?auto=format&fit=crop&w=1800&q=80"
@@ -6210,6 +6212,12 @@ export const DESTINATIONS = [
       }
     ]
   }
+];
+
+const existingIds = new Set(CORE_DESTINATIONS.map((d) => d.id));
+export const DESTINATIONS = [
+  ...CORE_DESTINATIONS.map((d) => ({ section: d.country === 'India' ? 'india-core' : 'international-core', ...d })),
+  ...EXPANDED_DESTINATIONS.filter((d) => !existingIds.has(d.id)),
 ];
 
 export function getDestinationById(id) {

@@ -10,6 +10,8 @@ import { DestinationDetailPage } from './pages/DestinationDetailPage.jsx';
 import { BucketListPage } from './pages/BucketListPage.jsx';
 import { TripPlannerPage } from './pages/TripPlannerPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
+import { DestinationCollectionPage } from './pages/DestinationCollectionPage.jsx';
+import { CharDhamPage } from './pages/CharDhamPage.jsx';
 
 export default function App() {
   return (
@@ -23,6 +25,10 @@ export default function App() {
               <Route path="/explore" element={<ExplorePage />} />
               <Route path="/destinations/:id" element={<DestinationDetailPage />} />
               <Route path="/bucket-list" element={<BucketListPage />} />
+              <Route path="/spiritual-india" element={<DestinationCollectionPage section="spiritual-india" />} />
+              <Route path="/mumbai" element={<DestinationCollectionPage section="mumbai" />} />
+              <Route path="/char-dham" element={<CharDhamPage />} />
+              <Route path="/international" element={<DestinationCollectionPage section="international-special" />} />
               <Route path="/trip-planner" element={<TripPlannerPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Routes>

@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
+import { DESTINATIONS } from '../shared/destinations.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.VERCEL ? '/tmp/dreammap-data' : path.join(__dirname, 'data');
@@ -58,15 +59,49 @@ const tripSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+const destinationSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true, trim: true },
+    city: { type: String, default: '' },
+    state: { type: String, default: '' },
+    country: { type: String, default: '' },
+    region: { type: String, default: '' },
+    section: { type: String, default: 'core', index: true },
+    subGroup: { type: String, default: '' },
+    category: { type: String, default: '' },
+    coordinates: { type: Object, required: true },
+    tagline: { type: String, default: '' },
+    description: { type: String, default: '' },
+    bestTimeToVisit: { type: String, default: '' },
+    visitDuration: { type: String, default: '' },
+    approxBudget: { type: String, default: '' },
+    currency: { type: String, default: '' },
+    language: { type: String, default: '' },
+    heroImage: { type: String, default: '' },
+    galleryImages: { type: [String], default: [] },
+    defaultStayHub: { type: Object, default: {} },
+    advisory: { type: String, default: '' },
+    permitInfo: { type: String, default: '' },
+    localFoods: { type: Array, default: [] },
+    localExperiences: { type: [String], default: [] },
+    travelTips: { type: [String], default: [] },
+    accommodations: { type: Array, default: [] },
+    attractions: { type: Array, default: [] },
+  },
+  { timestamps: true }
+);
+
 const UserModel = mongoose.models.User || mongoose.model('User', userSchema);
 const TripModel = mongoose.models.Trip || mongoose.model('Trip', tripSchema);
+const DestinationModel = mongoose.models.Destination || mongoose.model('Destination', destinationSchema);
 
 function ensureLocalFile() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify({ users: [], trips: [] }, null, 2), 'utf8');
+    fs.writeFileSync(DATA_FILE, JSON.stringify({ users: [], trips: [], destinations: [] }, null, 2), 'utf8');
   }
 }
 
@@ -89,6 +124,73 @@ function normalizeDoc(doc) {
   return plain;
 }
 
+export async function seedDestinations() {
+  if (mode === 'mongodb') {
+    const ops = DESTINATIONS.map((d) => ({
+      updateOne: {
+        filter: { id: d.id },
+        update: { $set: d },
+        upsert: true,
+      },
+    }));
+    if (ops.length > 0) {
+      await DestinationModel.bulkWrite(ops, { ordered: false });
+    }
+    return;
+  }
+  const db = readLocal();
+  const byId = new Map((db.destinations || []).map((d) => [d.id, d]));
+  for (const d of DESTINATIONS) {
+    byId.set(d.id, d);
+  }
+  db.destinations = Array.from(byId.values());
+  writeLocal(db);
+}
+
+export async function listDestinations({ section = '', state = '', category = '', q = '', sort = '' } = {}) {
+  let items;
+  if (mode === 'mongodb') {
+    const query = {};
+    if (section) query.section = section;
+    if (state) query.state = state;
+    if (category) query.category = new RegExp(category, 'i');
+    const docs = await DestinationModel.find(query).lean();
+    items = docs;
+  } else {
+    const db = readLocal();
+    items = db.destinations && db.destinations.length > 0 ? db.destinations : DESTINATIONS;
+    if (section) items = items.filter((d) => d.section === section);
+    if (state) items = items.filter((d) => d.state === state);
+    if (category) items = items.filter((d) => (d.category || '').toLowerCase().includes(category.toLowerCase()));
+  }
+
+  if (q && q.trim()) {
+    const needle = q.trim().toLowerCase();
+    items = items.filter(
+      (d) =>
+        d.name.toLowerCase().includes(needle) ||
+        (d.city || '').toLowerCase().includes(needle) ||
+        (d.state || '').toLowerCase().includes(needle) ||
+        (d.country || '').toLowerCase().includes(needle) ||
+        (d.category || '').toLowerCase().includes(needle)
+    );
+  }
+
+  if (sort === 'az') {
+    items = [...items].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  return items;
+}
+
+export async function findDestinationById(id) {
+  if (mode === 'mongodb') {
+    return (await DestinationModel.findOne({ id }).lean()) || null;
+  }
+  const db = readLocal();
+  const pool = db.destinations && db.destinations.length > 0 ? db.destinations : DESTINATIONS;
+  return pool.find((d) => d.id === id) || null;
+}
+
 export async function initDatabase() {
   const uri = process.env.MONGODB_URI;
   if (uri && uri.trim()) {
@@ -96,6 +198,7 @@ export async function initDatabase() {
       await mongoose.connect(uri.trim());
       mode = 'mongodb';
       console.log('[DreamMap DB] Connected to MongoDB');
+      await seedDestinations();
       return;
     } catch (err) {
       console.warn('[DreamMap DB] MongoDB connection failed, falling back to local JSON store:', err.message);
@@ -103,6 +206,7 @@ export async function initDatabase() {
   }
   ensureLocalFile();
   mode = 'local-json';
+  await seedDestinations();
   console.log('[DreamMap DB] Using local JSON persistence at server/data/db.json');
 }
 

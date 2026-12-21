@@ -49,6 +49,53 @@ export function HomePage() {
       {/* Member 4 Integrated Section: MY UPCOMING JOURNEYS */}
       <UpcomingJourneys />
 
+      {/* Prominent Rishikesh & Char Dham Yatra Banner */}
+      <section style={{ padding: '32px 0 8px' }}>
+        <div className="container">
+          <div
+            className="hero-banner"
+            style={{ minHeight: 270, borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}
+          >
+            <div
+              className="hero-banner-bg"
+              style={{
+                backgroundImage:
+                  'url(https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=80)',
+              }}
+            />
+            <div
+              className="hero-banner-overlay"
+              style={{ background: 'linear-gradient(120deg, rgba(124,45,18,0.88), rgba(15,76,92,0.72))' }}
+            />
+            <div className="hero-banner-content" style={{ padding: '36px 32px' }}>
+              <span className="badge" style={{ background: '#fef3c7', color: '#9a3412', marginBottom: 10 }}>
+                RISHIKESH &amp; SACRED HIMALAYAS
+              </span>
+              <h2 className="font-display" style={{ margin: 0, fontSize: 'clamp(1.85rem, 3.6vw, 2.7rem)', lineHeight: 1.1 }}>
+                Discover the Divine – Explore Rishikesh &amp; Char Dham Yatra
+              </h2>
+              <p style={{ margin: '8px 0 18px', color: 'rgba(255,255,255,0.9)', fontSize: '1.02rem' }}>
+                Experience the sacred journey through the Himalayas.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <Link to="/char-dham" className="btn btn-accent">
+                  Explore Rishikesh &amp; Char Dham
+                </Link>
+                <Link to="/spiritual-india" className="btn btn-outline" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
+                  Hindu Spiritual India
+                </Link>
+                <Link to="/mumbai" className="btn btn-outline" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
+                  Explore Mumbai
+                </Link>
+                <Link to="/international" className="btn btn-outline" style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
+                  Bhutan, Tibet &amp; Shanghai
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Featured Destinations from Member 2 */}
       <section style={{ padding: '44px 0 16px' }}>
         <div className="container">

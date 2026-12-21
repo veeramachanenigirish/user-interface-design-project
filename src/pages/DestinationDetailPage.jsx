@@ -1,13 +1,25 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, CheckCircle2, Clock, MapPin, Route, Utensils } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, Clock, ExternalLink, Info, MapPin, Route, Utensils } from 'lucide-react';
 import { getDestinationById } from '../../shared/destinations.js';
+import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function DestinationDetailPage() {
   const { id } = useParams();
-  const dest = getDestinationById(id);
+  const [dest, setDest] = useState(() => getDestinationById(id));
   const { user, toggleBucketList } = useAuth();
+
+  useEffect(() => {
+    const local = getDestinationById(id);
+    if (local) setDest(local);
+    api
+      .destination(id)
+      .then((res) => {
+        if (res.destination) setDest(res.destination);
+      })
+      .catch(() => {});
+  }, [id]);
 
   if (!dest) {
     return (
@@ -45,6 +57,16 @@ export function DestinationDetailPage() {
               <Route size={16} />
               <span>Plan a Trip to {dest.name}</span>
             </Link>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${dest.coordinates?.lat},${dest.coordinates?.lng}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-outline"
+              style={{ background: 'rgba(255,255,255,0.14)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
+            >
+              <ExternalLink size={16} />
+              <span>Google Maps</span>
+            </a>
             <button
               type="button"
               onClick={() => toggleBucketList(dest.id, 'bucketList')}
@@ -68,9 +90,25 @@ export function DestinationDetailPage() {
       </section>
 
       <div className="container" style={{ paddingTop: 34, display: 'grid', gap: 28 }}>
+        {(dest.permitInfo || dest.advisory) && (
+          <div className="card card-pad" style={{ background: 'var(--warning-soft)', borderColor: '#fde68a', display: 'grid', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: 'var(--warning)' }}>
+              <Info size={17} /> Travel Permit, Visa &amp; Safety Advisory
+            </div>
+            {dest.permitInfo && <div style={{ fontSize: '0.9rem', color: 'var(--warning)' }}><strong>Permits / Visa:</strong> {dest.permitInfo}</div>}
+            {dest.advisory && <div style={{ fontSize: '0.9rem', color: 'var(--warning)' }}><strong>Advisory:</strong> {dest.advisory}</div>}
+          </div>
+        )}
+
         <div className="card card-pad">
           <h2 className="font-display" style={{ margin: '0 0 8px', fontSize: '1.8rem' }}>Overview &amp; Local Tips</h2>
-          <p style={{ margin: '0 0 14px', color: 'var(--ink-muted)' }}>{dest.description}</p>
+          <p style={{ margin: '0 0 10px', color: 'var(--ink-muted)' }}>{dest.description}</p>
+          {(dest.visitDuration || dest.approxBudget) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: '0.88rem', marginBottom: 12, color: 'var(--ink)' }}>
+              {dest.visitDuration && <span><strong>Suggested Duration:</strong> {dest.visitDuration}</span>}
+              {dest.approxBudget && <span><strong>Approx. Budget:</strong> {dest.approxBudget}</span>}
+            </div>
+          )}
           <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--ink-muted)', display: 'grid', gap: 6 }}>
             {dest.travelTips.map((tip) => (
               <li key={tip}>{tip}</li>
