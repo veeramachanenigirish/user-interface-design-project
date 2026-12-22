@@ -27,9 +27,6 @@ export function Navbar() {
           <NavLink to="/spiritual-india" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Spiritual India
           </NavLink>
-          <NavLink to="/international" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            International
-          </NavLink>
           <NavLink to="/bucket-list" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             Bucket List
           </NavLink>
