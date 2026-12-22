@@ -1,4 +1,8 @@
-import { EXPANDED_DESTINATIONS } from './expandedDestinations.js';
+import {
+  EXPANDED_DESTINATIONS,
+  INTERNATIONAL_SPECIAL_DESTINATIONS,
+  MUMBAI_DESTINATIONS,
+} from './expandedDestinations.js';
 
 // Single source of truth for DreamMap destinations, attractions, local food,
 // experiences, and curated accommodation references (no fake availability or bookings).
@@ -6214,10 +6218,56 @@ export const CORE_DESTINATIONS = [
   }
 ];
 
+const mumbaiGateway = MUMBAI_DESTINATIONS[0];
+const mumbaiCityDestination = {
+  id: 'mumbai',
+  name: 'Mumbai',
+  city: 'Mumbai',
+  state: 'Maharashtra',
+  country: 'India',
+  region: 'South Asia',
+  section: 'india-core',
+  category: 'Metropolis & Coast',
+  coordinates: { lat: 18.922, lng: 72.8347 },
+  tagline: 'Gateway of India, Marine Drive, Elephanta Caves & Coastal Heritage',
+  description:
+    'India’s financial and cinema capital uniting Victorian Gothic heritage, Arabian Sea promenades, rock-cut island caves, and vibrant street food.',
+  bestTimeToVisit: 'November to February',
+  currency: 'INR (₹)',
+  language: 'Marathi, Hindi, English',
+  heroImage: mumbaiGateway?.heroImage || 'https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=1800&q=80',
+  galleryImages: [mumbaiGateway?.heroImage].filter(Boolean),
+  defaultStayHub: { name: 'Colaba / Marine Drive', lat: 18.928, lng: 72.832 },
+  localFoods: [
+    { name: 'Vada Pav & Pav Bhaji', note: 'Iconic Mumbai street food at Chowpatty and Juhu Beach' },
+    { name: 'Irani Chai & Bun Maska', note: 'Served at heritage South Mumbai Irani cafés' },
+  ],
+  localExperiences: [
+    'Sunset walk along Marine Drive Queen’s Necklace',
+    'Ferry from Gateway of India to UNESCO Elephanta Caves',
+  ],
+  travelTips: ['Use the Mumbai Suburban Railway or Metro for long north–south hops; Colaba & Fort are best explored on foot.'],
+  accommodations: [],
+  attractions: MUMBAI_DESTINATIONS.map((m) => ({
+    id: m.id,
+    name: m.name,
+    category: m.category,
+    interests: [m.category, 'Photography', 'Cultural experiences'],
+    description: m.description,
+    durationMinutes: 90,
+    openingHours: m.bestTimeToVisit,
+    lat: m.coordinates.lat,
+    lng: m.coordinates.lng,
+    image: m.heroImage,
+  })),
+};
+
 const existingIds = new Set(CORE_DESTINATIONS.map((d) => d.id));
 export const DESTINATIONS = [
   ...CORE_DESTINATIONS.map((d) => ({ section: d.country === 'India' ? 'india-core' : 'international-core', ...d })),
-  ...EXPANDED_DESTINATIONS.filter((d) => !existingIds.has(d.id)),
+  mumbaiCityDestination,
+  ...INTERNATIONAL_SPECIAL_DESTINATIONS,
+  ...EXPANDED_DESTINATIONS.filter((d) => !existingIds.has(d.id) && d.id !== 'mumbai' && d.section !== 'international-special'),
 ];
 
 export function getDestinationById(id) {

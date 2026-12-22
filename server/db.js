@@ -148,10 +148,21 @@ export async function seedDestinations() {
 }
 
 export async function listDestinations({ section = '', state = '', category = '', q = '', sort = '' } = {}) {
+  const sectionMatches = (docSection, requested) => {
+    if (!requested) return true;
+    if (requested === 'spiritual-india') {
+      return docSection === 'spiritual-india' || docSection === 'rishikesh-chardham';
+    }
+    return docSection === requested;
+  };
+
   let items;
   if (mode === 'mongodb') {
     const query = {};
-    if (section) query.section = section;
+    if (section) {
+      query.section =
+        section === 'spiritual-india' ? { $in: ['spiritual-india', 'rishikesh-chardham'] } : section;
+    }
     if (state) query.state = state;
     if (category) query.category = new RegExp(category, 'i');
     const docs = await DestinationModel.find(query).lean();
@@ -159,7 +170,7 @@ export async function listDestinations({ section = '', state = '', category = ''
   } else {
     const db = readLocal();
     items = db.destinations && db.destinations.length > 0 ? db.destinations : DESTINATIONS;
-    if (section) items = items.filter((d) => d.section === section);
+    if (section) items = items.filter((d) => sectionMatches(d.section, section));
     if (state) items = items.filter((d) => d.state === state);
     if (category) items = items.filter((d) => (d.category || '').toLowerCase().includes(category.toLowerCase()));
   }
