@@ -3,6 +3,7 @@ import {
   INTERNATIONAL_SPECIAL_DESTINATIONS,
   MUMBAI_DESTINATIONS,
 } from './expandedDestinations.js';
+import { WORLD_WONDERS } from './worldWonders.js';
 
 // Single source of truth for DreamMap destinations, attractions, local food,
 // experiences, and curated accommodation references (no fake availability or bookings).
@@ -5834,7 +5835,7 @@ export const CORE_DESTINATIONS = [
     ],
     "accommodations": [],
     "id": "reykjavik",
-    "name": "Reykjavik & Golden Circle",
+    "name": "Iceland (Reykjavik & Golden Circle)",
     "city": "Reykjavik",
     "state": "Capital Region",
     "country": "Iceland",
@@ -6266,6 +6267,7 @@ const existingIds = new Set(CORE_DESTINATIONS.map((d) => d.id));
 export const DESTINATIONS = [
   ...CORE_DESTINATIONS.map((d) => ({ section: d.country === 'India' ? 'india-core' : 'international-core', ...d })),
   mumbaiCityDestination,
+  ...WORLD_WONDERS,
   ...INTERNATIONAL_SPECIAL_DESTINATIONS,
   ...EXPANDED_DESTINATIONS.filter((d) => !existingIds.has(d.id) && d.id !== 'mumbai' && d.section !== 'international-special'),
 ];

@@ -13,19 +13,24 @@ export function ExplorePage() {
   const [category, setCategory] = useState('All');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const regions = useMemo(
-    () => ['All', ...Array.from(new Set(DESTINATIONS.map((d) => d.region)))],
+  const exploreDestinations = useMemo(
+    () => DESTINATIONS.filter((d) => d.section !== 'mumbai'),
     []
   );
 
+  const regions = useMemo(
+    () => ['All', ...Array.from(new Set(exploreDestinations.map((d) => d.region)))],
+    [exploreDestinations]
+  );
+
   const categories = useMemo(
-    () => ['All', ...Array.from(new Set(DESTINATIONS.map((d) => d.category)))],
-    []
+    () => ['All', ...Array.from(new Set(exploreDestinations.map((d) => d.category)))],
+    [exploreDestinations]
   );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DESTINATIONS.filter((d) => {
+    return exploreDestinations.filter((d) => {
       const matchesRegion = region === 'All' || d.region === region;
       const matchesCat = category === 'All' || d.category === category;
       const matchesQuery =
@@ -36,7 +41,7 @@ export function ExplorePage() {
         d.tagline.toLowerCase().includes(q);
       return matchesRegion && matchesCat && matchesQuery;
     });
-  }, [query, region, category]);
+  }, [exploreDestinations, query, region, category]);
 
   const visibleDestinations = filtered.slice(0, visibleCount);
 
@@ -49,7 +54,7 @@ export function ExplorePage() {
             Curated Places Across {regions.length - 1} Regions
           </h1>
           <p style={{ margin: '6px 0 0', color: 'var(--ink-muted)' }}>
-            Browse {DESTINATIONS.length} destinations with verified coordinates, or search any place worldwide inside the Trip Planner.
+            Browse {exploreDestinations.length} destinations with verified coordinates, or search any place worldwide inside the Trip Planner.
           </p>
         </div>
         <Link to="/trip-planner" className="btn btn-primary">
